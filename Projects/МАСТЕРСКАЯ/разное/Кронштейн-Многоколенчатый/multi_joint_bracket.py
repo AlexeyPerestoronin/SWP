@@ -37,10 +37,10 @@ def prepare_manufacturing_doc(ctx):
     shutil.rmtree(manufacturing_doc_folder, ignore_errors=True)
 
     steel_profile_tube_40_20_2mm = utils.doc_creator.StandardElementsTable(saving_groups)
-    steel_profile_tube_40_20_2mm.prepare_data([f"{PROJECT_NAME} штанга-т\d"], step=True, dxf=False, save_folder_opt=manufacturing_doc_folder, quantity_evaluator=QUANTITY)
+    steel_profile_tube_40_20_2mm.prepare_data([rf"{PROJECT_NAME} штанга-т\d"], step=True, dxf=False, save_folder_opt=manufacturing_doc_folder, quantity_evaluator=QUANTITY)
 
     steel_4mm = utils.doc_creator.StandardElementsTable(saving_groups)
-    steel_4mm.prepare_data([f"{PROJECT_NAME} (ушко|скоба-т\d)"], step=True, dxf=True, save_folder_opt=manufacturing_doc_folder, quantity_evaluator=QUANTITY)
+    steel_4mm.prepare_data([rf"{PROJECT_NAME} (ушко|скоба-т\d)"], step=True, dxf=True, save_folder_opt=manufacturing_doc_folder, quantity_evaluator=QUANTITY)
 
     utils.doc_creator.CNCMetalLaserCuttingDocCreator(PROJECT_NAME) \
         .add_40_20_2mm_steel_profile_tube_table(steel_profile_tube_40_20_2mm) \

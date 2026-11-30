@@ -51,7 +51,7 @@ def prepare_curtain_holder_doc(ctx):
 
     metal_doc_folder = doc_folder / 'Metal Elements'
     steel_sheet_4mm = utils.doc_creator.StandardElementsTable(saving_groups)
-    steel_sheet_4mm.prepare_data([f"{project_name} держатель-занавески дз-ск-т\d"], step=True, dxf=True, save_folder_opt=metal_doc_folder)
+    steel_sheet_4mm.prepare_data([rf"{project_name} держатель-занавески дз-ск-т\d"], step=True, dxf=True, save_folder_opt=metal_doc_folder)
 
     utils.doc_creator.CNCMetalLaserCuttingDocCreator(project_name) \
         .add_4mm_steel_sheet_table(steel_sheet_4mm) \
@@ -59,7 +59,7 @@ def prepare_curtain_holder_doc(ctx):
 
     plastic_doc_folder = doc_folder / 'Plastic Elements'
     pla = utils.doc_creator.StandardElementsTable(saving_groups)
-    pla.prepare_data([f"{project_name} держатель-занавески дз-фиксатор-т\d"], step=True, dxf=False, save_folder_opt=plastic_doc_folder)
+    pla.prepare_data([rf"{project_name} держатель-занавески дз-фиксатор-т\d"], step=True, dxf=False, save_folder_opt=plastic_doc_folder)
 
     utils.doc_creator.CNC3DPrintingDocCreator(project_name) \
         .add_PLA(pla) \

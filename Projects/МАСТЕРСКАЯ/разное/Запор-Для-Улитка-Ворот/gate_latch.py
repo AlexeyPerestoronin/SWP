@@ -35,7 +35,7 @@ def prepare_manufacturing_doc(ctx):
     shutil.rmtree(manufacturing_doc_folder, ignore_errors=True)
 
     steel_8mm = utils.doc_creator.StandardElementsTable(saving_groups)
-    steel_8mm.prepare_data([f"{PROJECT_NAME} (улитка|ручка|скоба-\w+)"], step=True, dxf=True, save_folder_opt=manufacturing_doc_folder, quantity_evaluator=QUANTITY)
+    steel_8mm.prepare_data([rf"{PROJECT_NAME} (улитка|ручка|скоба-\w+)"], step=True, dxf=True, save_folder_opt=manufacturing_doc_folder, quantity_evaluator=QUANTITY)
 
     utils.doc_creator.CNCMetalLaserCuttingDocCreator(PROJECT_NAME) \
         .add_8mm_steel_sheet_table(steel_8mm) \
