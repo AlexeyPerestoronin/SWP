@@ -6,39 +6,42 @@ import pathlib
 import utils
 import utils.doc_creator
 
-from pyswx.api.sldworks.interfaces import IComponent2 # pyright: ignore[reportMissingImports]
+from pyswx.api.sldworks.interfaces import IComponent2  # pyright: ignore[reportMissingImports]
 
 PROJECT_NAME = 'Верстак-Сборка'
 PROJECT_DIR = pathlib.Path(__file__).parent
 PROJECT_PATH = PROJECT_DIR / f'{PROJECT_NAME}.SLDASM'
-DOC_FOLDER = PROJECT_DIR / 'DOC' / PROJECT_NAME
+DOC_FOLDER = PROJECT_DIR / 'DOC'
 
 
 class PassOnlyBasePart(utils.AssemblyComponentsFilter):
+
+    def __init__(self):
+        self.__count_1 = 0
+        self.__count_2 = 0
 
     def __call__(self, component: IComponent2, level: int) -> bool:
         component_name = component.name2
         configuration_name = component.referenced_configuration
         is_pass = False
         if level == 0:
-            if configuration_name == 'столешница':
-                is_pass = True
-        # elif level == 1:
-        #     is_pass = bool(re.match(r".*Основа-\d", component_name))
-        # else:
-        #     raise Exception("unexpected assembly level")
+            is_pass = True
+            # if configuration_name == 'кронштейн столешницы' and self.__count_1 == 0:
+            #     self.__count_1 = 1
+            #     is_pass = True
+            # if configuration_name == 'т-скоба' and self.__count_2 == 0:
+            #     self.__count_2 = 1
+            #     is_pass = True
+        elif level == 1:
+            is_pass = bool(re.match(r".*Основа-\d", component_name))
+        else:
+            raise Exception("unexpected assembly level")
 
         if is_pass:
             utils.logger.info.log_line(f"{level}-level assembly component '{component_name} ({configuration_name})' passed")
         else:
             utils.logger.warning.log_line(f"{level}-level assembly component-'{component_name} ({configuration_name})' NOT passed")
         return is_pass
-
-
-
-@utils.sw_task(doc_string=f"Clear folder with '{PROJECT_NAME}'-project documentation")
-def clear_doc_folder(ctx):
-    shutil.rmtree(DOC_FOLDER, ignore_errors=True)
 
 
 @utils.sw_task(doc_string=f"Prepare solid-bodies-saving-groups for '{PROJECT_NAME}'-project")
@@ -52,17 +55,20 @@ def parse_saving_groups(ctx):
 def prepare_metal_manufacturing_doc(ctx):
     saving_groups = getattr(ctx, 'saving_groups')
 
-    doc_folder = DOC_FOLDER / 'Metal'
+    doc_folder = DOC_FOLDER / PROJECT_NAME / 'Metal'
     shutil.rmtree(doc_folder, ignore_errors=True)
 
     steel_profile_tube_50_50_4mm = utils.doc_creator.StandardElementsTable(saving_groups)
-    steel_profile_tube_50_50_4mm.prepare_data([f"Основа пт-(опорные|продольные|поперечные) .+"], step=True, dxf=False, save_folder_opt=doc_folder)
+    steel_profile_tube_50_50_4mm.prepare_data([f"Основа пт-(опоры|продольные|поперечные) .+"], step=True, dxf=False, save_folder_opt=doc_folder)
 
     steel_sheet_4mm = utils.doc_creator.StandardElementsTable(saving_groups)
-    steel_sheet_4mm.prepare_data([r"Основа (кронштейн-столешницы|кронштейн-колеса) .+"], step=True, dxf=False, save_folder_opt=doc_folder)
+    steel_sheet_4mm.prepare_data([
+        r"Основа (кронштейн-столешницы|кронштейн-колеса) .+",
+        r"Основа сборочная-скоба-(г|т)-тип",
+    ], step=True, dxf=True, save_folder_opt=doc_folder)
 
     steel_sheet_6mm = utils.doc_creator.StandardElementsTable(saving_groups)
-    steel_sheet_6mm.prepare_data([r"Основа столешница с-м-лист.+"], step=True, dxf=False, save_folder_opt=doc_folder)
+    steel_sheet_6mm.prepare_data([r"Основа столешница с-м-лист.+"], step=True, dxf=True, save_folder_opt=doc_folder)
 
     utils.doc_creator.CNCMetalLaserCuttingDocCreator(PROJECT_NAME) \
         .add_50_50_4mm_steel_profile_tube_table(steel_profile_tube_50_50_4mm) \
@@ -76,18 +82,19 @@ def prepare_metal_manufacturing_doc(ctx):
                                  archive_type='zip',
                                  add_date=True)
 
+
 @utils.sw_task(doc_string=f"Prepare wood-manufacturing documentation for the project '{PROJECT_NAME}'", pre=[parse_saving_groups])
 def prepare_wood_manufacturing_doc(ctx):
     saving_groups = getattr(ctx, 'saving_groups')
-    
-    doc_folder = DOC_FOLDER / 'Wood'
+
+    doc_folder = DOC_FOLDER / PROJECT_NAME / 'Wood'
     shutil.rmtree(doc_folder, ignore_errors=True)
 
     polywood_sheet_16mm = utils.doc_creator.StandardElementsTable(saving_groups)
     polywood_sheet_16mm.prepare_data([
         r"Основа столешница с-д-лист.+",
         r"Основа полочки .+",
-        ], step=True, dxf=False, save_folder_opt=doc_folder)
+    ], step=True, dxf=True, save_folder_opt=doc_folder)
 
     polywood_sheet_16mm_material_info = utils.doc_creator.MaterialInfoTable()
     polywood_sheet_16mm_material_info.prepare_data([
@@ -109,12 +116,10 @@ def prepare_wood_manufacturing_doc(ctx):
 
 
 @utils.sw_task(doc_string=f"Make complex documentation for '{PROJECT_NAME}'",
-               pre=[clear_doc_folder, parse_saving_groups, prepare_metal_manufacturing_doc, prepare_wood_manufacturing_doc])
+               pre=[parse_saving_groups, prepare_metal_manufacturing_doc, prepare_wood_manufacturing_doc])
 def make_doc(ctx):
     saving_groups = getattr(ctx, 'saving_groups')
-    assert utils.scan_unused_saving_group(
-        saving_groups,
-        skip_elements=[])
+    assert utils.scan_unused_saving_group(saving_groups, skip_elements=[])
 
 
 collection = invoke.Collection()

@@ -7,12 +7,12 @@ import utils
 
 from pyswx.api.sldworks.interfaces import IComponent2
 
-
 PROJECT_NAME = 'Кронштейн-Многоколенчатый'
 PROJECT_DIR = pathlib.Path(__file__).parent
 PROJECT_PATH = PROJECT_DIR / f'{PROJECT_NAME}.SLDASM'
 DOC_FOLDER = PROJECT_DIR / 'DOC' / PROJECT_NAME
 QUANTITY = lambda x: x * 2
+
 
 class SkipAssemblyComponents(utils.AssemblyComponentsFilter):
 
@@ -54,6 +54,7 @@ def prepare_manufacturing_doc(ctx):
                                  add_date=True)
 
     assert utils.scan_unused_saving_group(saving_groups)
+
 
 collection = invoke.Collection()
 collection.add_task(prepare_manufacturing_doc)

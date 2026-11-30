@@ -38,6 +38,7 @@ def prepare_manufacturing_doc(ctx):
 
     assert utils.scan_unused_saving_group(saving_groups, [rf"{PROJECT_NAME} брусок-\d"])
 
+
 collection = invoke.Collection()
 collection.add_task(parse_saving_groups, name="parse-saving-groups")
 collection.add_task(prepare_manufacturing_doc, name="prepare-manufacturing-doc")

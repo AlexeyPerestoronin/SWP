@@ -98,6 +98,7 @@ def prepare_metal_shelf_doc(ctx):
                                  archive_type='zip',
                                  add_date=True)
 
+
 @utils.sw_task(doc_string=f"Prepare steel-manufacturing documentation for the project 'Держатель-Занавески'")
 def prepare_curtain_holder_doc(ctx):
     project_name = 'Держатель-Занавески'

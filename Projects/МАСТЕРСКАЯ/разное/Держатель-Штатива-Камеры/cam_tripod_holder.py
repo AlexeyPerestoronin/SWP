@@ -42,6 +42,7 @@ def prepare_manufacturing_doc(ctx):
                                  archive_type='zip',
                                  add_date=True)
 
+
 collection = invoke.Collection()
 collection.add_task(parse_saving_groups, name="parse-saving-groups")
 collection.add_task(prepare_manufacturing_doc, name="prepare-manufacturing-doc")

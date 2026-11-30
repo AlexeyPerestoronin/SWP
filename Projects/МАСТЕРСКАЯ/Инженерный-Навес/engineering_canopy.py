@@ -39,6 +39,7 @@ def prepare_entrance_frame_doc(ctx):
 
     assert utils.scan_unused_saving_group(saving_groups, skip_elements=[r"{project_name} держатель-занавески .+"])
 
+
 @utils.sw_task(doc_string=f"Prepare steel-manufacturing documentation for the project 'Держатель Занавески'")
 def prepare_curtain_holder_doc(ctx):
     project_name = 'Рамка-Входная'
@@ -71,10 +72,11 @@ def prepare_curtain_holder_doc(ctx):
                                  archive_type='zip',
                                  add_date=True)
 
-    assert utils.scan_unused_saving_group(saving_groups, skip_elements=[
-        f"{project_name} (профильная-труба|скоба-крепёжная) .+",
-        f"{project_name} держатель-занавески труба-28-3",
-    ])
+    assert utils.scan_unused_saving_group(saving_groups,
+                                          skip_elements=[
+                                              f"{project_name} (профильная-труба|скоба-крепёжная) .+",
+                                              f"{project_name} держатель-занавески труба-28-3",
+                                          ])
 
 
 collection = invoke.Collection()

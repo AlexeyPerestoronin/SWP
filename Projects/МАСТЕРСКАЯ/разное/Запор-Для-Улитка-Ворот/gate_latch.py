@@ -86,16 +86,13 @@ def prepare_assembling_doc(ctx):
         .create(assembling_doc_folder)
 
 
-@utils.sw_task(doc_string=f"Make complex documentation for '{PROJECT_NAME}'",
-               pre=[clear_doc_folder, parse_saving_groups, prepare_manufacturing_doc, prepare_assembling_doc])
+@utils.sw_task(doc_string=f"Make complex documentation for '{PROJECT_NAME}'", pre=[clear_doc_folder, parse_saving_groups, prepare_manufacturing_doc, prepare_assembling_doc])
 def make_doc(ctx):
     saving_groups = getattr(ctx, 'saving_groups')
-    assert utils.scan_unused_saving_group(
-        saving_groups,
-        skip_elements=[
-            f"{PROJECT_NAME} фурнитура фур-ПП-подшипник",
-            f"{PROJECT_NAME} фурнитура фур-ПП-п-часть",
-        ])
+    assert utils.scan_unused_saving_group(saving_groups, skip_elements=[
+        f"{PROJECT_NAME} фурнитура фур-ПП-подшипник",
+        f"{PROJECT_NAME} фурнитура фур-ПП-п-часть",
+    ])
 
 
 collection = invoke.Collection()
