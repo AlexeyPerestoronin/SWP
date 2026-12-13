@@ -24,18 +24,15 @@ class PassOnlyBasePart(utils.AssemblyComponentsFilter):
         component_name = component.name2
         configuration_name = component.referenced_configuration
         is_pass = False
-        if level == 0:
+        # if level == 0:
+        #     is_pass = True
+        # elif level == 1:
+        #     is_pass = bool(re.match(r".*Основа-\d", component_name))
+        # else:
+        #     raise Exception("unexpected assembly level")
+
+        if configuration_name == 'с-скоба':
             is_pass = True
-            # if configuration_name == 'кронштейн столешницы' and self.__count_1 == 0:
-            #     self.__count_1 = 1
-            #     is_pass = True
-            # if configuration_name == 'т-скоба' and self.__count_2 == 0:
-            #     self.__count_2 = 1
-            #     is_pass = True
-        elif level == 1:
-            is_pass = bool(re.match(r".*Основа-\d", component_name))
-        else:
-            raise Exception("unexpected assembly level")
 
         if is_pass:
             utils.logger.info.log_line(f"{level}-level assembly component '{component_name} ({configuration_name})' passed")
@@ -49,6 +46,27 @@ def parse_saving_groups(ctx):
     if not hasattr(ctx, 'saving_groups'):
         saving_groups = utils.prepare_saving_groups_for_project(PROJECT_PATH, PassOnlyBasePart())
         setattr(ctx, 'saving_groups', saving_groups)
+
+
+@utils.sw_task(doc_string=f"Prepare metal-manufacturing documentation for the project '{PROJECT_NAME}'", pre=[parse_saving_groups])
+def special(ctx):
+    saving_groups = getattr(ctx, 'saving_groups')
+
+    doc_folder = DOC_FOLDER / PROJECT_NAME / 'Metal'
+    shutil.rmtree(doc_folder, ignore_errors=True)
+
+    steel_sheet_4mm = utils.doc_creator.StandardElementsTable(saving_groups)
+    steel_sheet_4mm.prepare_data([r"Основа сборочная-скоба-с\d-тип"], step=True, dxf=True, save_folder_opt=doc_folder)
+
+    utils.doc_creator.CNCMetalLaserCuttingDocCreator(PROJECT_NAME) \
+        .add_4mm_steel_sheet_table(steel_sheet_4mm) \
+        .create(doc_folder)
+
+    assert utils.prepare_archive(root_dir=doc_folder,
+                                 archive_dir=doc_folder.parent,
+                                 archive_name=f"ТЗ на производство дополнительных сборочных скоб для {PROJECT_NAME}",
+                                 archive_type='zip',
+                                 add_date=True)
 
 
 @utils.sw_task(doc_string=f"Prepare metal-manufacturing documentation for the project '{PROJECT_NAME}'", pre=[parse_saving_groups])
@@ -123,6 +141,7 @@ def make_doc(ctx):
 
 
 collection = invoke.Collection()
+collection.add_task(special)
 collection.add_task(parse_saving_groups)
 collection.add_task(prepare_metal_manufacturing_doc)
 collection.add_task(prepare_wood_manufacturing_doc)
